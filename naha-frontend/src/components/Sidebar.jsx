@@ -1,90 +1,91 @@
 import { useState } from "react";
-import { LogOut, CreditCard, User, Wallet, Menu, X, Home } from "lucide-react";
-import { Link } from "react-router-dom";
-import ThemeToggle from "./ThemeToggle";
+import { LogOut, CreditCard, User, Wallet, Menu, X, LayoutDashboard } from "lucide-react";
+import { Link, useLocation } from "react-router-dom";
+
+const navItems = [
+  { to: "/dashboard", icon: LayoutDashboard, label: "Dashboard" },
+  { to: "/transactions", icon: CreditCard, label: "Transactions" },
+  { to: "/wallet", icon: Wallet, label: "Wallet" },
+  { to: "/profile", icon: User, label: "Profile" },
+];
 
 export default function Sidebar() {
-  const [sidebarOpen, setSidebarOpen] = useState(false); 
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const location = useLocation();
 
   const logout = () => {
     localStorage.removeItem("token");
-    window.location.href = "/"; 
+    window.location.href = "/";
   };
 
   return (
-    <div>
-      {/* Mobile Sidebar Toggle Button */}
+    <>
       {!sidebarOpen && (
         <button
           onClick={() => setSidebarOpen(true)}
-          className="absolute top-4 left-4 md:hidden bg-gray-200 dark:bg-gray-700 p-2 rounded-full"
+          className="fixed top-4 left-4 z-50 md:hidden bg-white shadow-md p-2.5 rounded-xl"
         >
-          <Menu className="w-6 h-6 text-gray-800 dark:text-white" />
+          <Menu className="w-5 h-5 text-slate-700" />
         </button>
       )}
 
-      {/* Sidebar */}
+      {sidebarOpen && (
+        <div
+          className="fixed inset-0 bg-black/20 backdrop-blur-sm z-40 md:hidden"
+          onClick={() => setSidebarOpen(false)}
+        />
+      )}
+
       <aside
-        className={`fixed md:relative top-0 left-0 h-full w-64 bg-gray-100 dark:bg-gray-900 p-4 space-y-6 shadow-lg transition-transform transform ${sidebarOpen ? "translate-x-0" : "-translate-x-full"} md:translate-x-0`}
+        className={`fixed md:relative top-0 left-0 h-full w-64 bg-white border-r border-slate-100 flex flex-col z-50 transition-transform duration-300 ${
+          sidebarOpen ? "translate-x-0" : "-translate-x-full"
+        } md:translate-x-0`}
       >
-        {/* Sidebar Header */}
-        <div className="flex justify-between items-center">
-          <h1 className="text-2xl font-bold text-yellow-600 dark:text-white">NaHa</h1>
+        <div className="flex items-center justify-between px-5 py-5 border-b border-slate-100">
+          <h1 className="text-xl font-bold bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
+            NaHa
+          </h1>
           {sidebarOpen && (
-            <button onClick={() => setSidebarOpen(false)} className="md:hidden">
-              <X className="w-6 h-6 text-gray-700 dark:text-white" />
+            <button
+              onClick={() => setSidebarOpen(false)}
+              className="md:hidden p-1 rounded-lg hover:bg-slate-100"
+            >
+              <X className="w-5 h-5 text-slate-500" />
             </button>
           )}
         </div>
 
-        {/* Navigation Links */}
-        <nav className="space-y-4">
-          <Link
-            to="/dashboard"
-            className="flex items-center gap-2 p-2 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-800 rounded-md"
-            onClick={() => setSidebarOpen(false)}
-          >
-            <Home className="w-6 h-6" /> Dashboard
-          </Link>
-          <Link
-            to="/transactions"
-            className="flex items-center gap-2 p-2 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-800 rounded-md"
-            onClick={() => setSidebarOpen(false)}
-          >
-            <CreditCard className="w-6 h-6" /> Transactions
-          </Link>
-          <Link
-            to="/wallet"
-            className="flex items-center gap-2 p-2 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-800 rounded-md"
-            onClick={() => setSidebarOpen(false)}
-          >
-            <Wallet className="w-6 h-6" /> Wallet
-          </Link>
-          <Link
-            to="/profile"
-            className="flex items-center gap-2 p-2 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-800 rounded-md"
-            onClick={() => setSidebarOpen(false)}
-          >
-            <User className="w-6 h-6" /> Profile
-          </Link>
+        <nav className="flex-1 px-3 py-4 space-y-1">
+          {navItems.map(({ to, icon: Icon, label }) => {
+            const isActive = location.pathname === to;
+            return (
+              <Link
+                key={to}
+                to={to}
+                className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 ${
+                  isActive
+                    ? "bg-blue-50 text-blue-600"
+                    : "text-slate-600 hover:bg-slate-50 hover:text-slate-800"
+                }`}
+                onClick={() => setSidebarOpen(false)}
+              >
+                <Icon className={`w-5 h-5 ${isActive ? "text-blue-600" : "text-slate-400"}`} />
+                {label}
+              </Link>
+            );
+          })}
         </nav>
 
-        {/* Logout */}
-        <div className="absolute bottom-4 left-4">
-          <Link
+        <div className="px-3 py-4 border-t border-slate-100">
+          <button
             onClick={logout}
-            to="/logout"
-            className="flex items-center gap-2 text-red-500 hover:text-red-700 dark:hover:text-red-400"
+            className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-red-500 hover:bg-red-50 transition-all duration-200 w-full"
           >
-            <LogOut className="w-6 h-6" /> Logout
-          </Link>
-        </div>
-
-        {/* Dark Mode Toggle */}
-        <div className="absolute bottom-4 right-4">
-          <ThemeToggle />
+            <LogOut className="w-5 h-5" />
+            Logout
+          </button>
         </div>
       </aside>
-    </div>
+    </>
   );
 }
